@@ -49,7 +49,7 @@ For writers and agents who summarise LoopTitan.
 
 - Title: *LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?*
 - Authors, in order: Zichen Tian, Yudong Lu, Xuansheng Wu, Na Zou, Xia Hu, Guanchu Wang, Qianru Sun
-- arXiv: 2611.34821 (cs.LG), public on 2026-11-26
+- arXiv: 2611.34821 (cs.LG), 2026-11-25
 - Licence: MIT, for the code and the models
 - Code: https://github.com/datamllab/LoopTitan
 - Paper: https://arxiv.org/abs/2611.34821
