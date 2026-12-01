@@ -87,3 +87,38 @@ def test_llms_txt_cites_as_the_readme_does():
     bibtex = re.compile(r"```bibtex\n(.*?)```", re.S)
     readme = bibtex.search((ROOT / "README.md").read_text()).group(1)
     assert bibtex.search((SITE / "src" / "llms.md").read_text()).group(1) == readme
+
+
+WHY = ROOT / "docs" / "why.md"
+WHY_URL = "https://datamllab.github.io/LoopTitan/docs/why/"
+JOIN_RULE = "An exploration may stay private until its authors publish it"
+
+
+def test_the_why_page_cites_as_citation_cff():
+    """docs/why.md gives the one BibTeX entry, rendered from CITATION.cff, and a plain citation with the same authors."""
+    import readme_figures
+
+    text = WHY.read_text()
+    cff = yaml.safe_load((ROOT / "CITATION.cff").read_text())
+    assert re.findall(r"^```bibtex\n(.*?)^```", text, re.M | re.S) == [readme_figures.bibtex(cff) + "\n"]
+    plain = re.search(r"^> (Zichen .*)$", text, re.M).group(1)
+    cited = cff["preferred-citation"]
+    names = [f"{a['given-names']} {a['family-names']}" for a in cited["authors"]]
+    assert plain.startswith(", ".join(names[:-1]) + " and " + names[-1] + ". " + cited["title"])
+    assert cited["url"] in plain and cited["identifiers"][0]["value"] in plain
+
+
+def test_the_why_page_is_reachable_and_quotable():
+    """The page is in the navigation, linked from the README, the homepage's footer and llms.txt, and its join rule
+    is the one the contributing guide and llms.txt state."""
+    assert "['docs/why.md', 'why', " in (SITE / "nav.mjs").read_text()
+    assert "](docs/why.md)" in (ROOT / "README.md").read_text()
+    assert '<a href="docs/why/">' in (HOME / "index.html").read_text()
+    llms = (SITE / "src" / "llms.md").read_text()
+    head = llms[: llms.index("## What LoopTitan does")]
+    assert WHY_URL in head and "## How to cite" in head and "```bibtex" in head
+    assert "12 studies and 482 runs" in llms and "12 studies and 482 runs" in WHY.read_text()
+    assert JOIN_RULE in llms and JOIN_RULE in WHY.read_text()
+    assert "](../.github/CONTRIBUTING.md)" in WHY.read_text() and "](../AGENTS.md)" in WHY.read_text()
+    contributing = (ROOT / ".github" / "CONTRIBUTING.md").read_text()
+    assert "you may enter it after its authors publish" in contributing and "full, auditable record and code" in contributing

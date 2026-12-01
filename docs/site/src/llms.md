@@ -2,24 +2,48 @@
 
 > LoopTitan is open-source PyTorch infrastructure for looped mixture-of-experts (MoE) language models. Nine published looped recipes are configurations of one explicit MoE model, and the unique parameters, training FLOPs and KV cache of any two configurations are compared before training. Its paper, "LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?" (arXiv:2611.34821, 2026), finds that parameter revisit itself buys almost nothing at matched budgets: the gains come from network shape, the optimizer and added compute, which a standard MoE can adopt.
 
+## Why LoopTitan
+
+Git is the new research paper. When agents do the work and humans translate it into papers, the paper is a slow and lossy channel. Open, code-based research should develop on one common tree instead, with the full exploration history, the failed branches above all, kept as issues and commits that anyone can diff, merge and branch. LoopTitan is that tree for looped MoE research, and its Phase 1 paper is the first outcome. The full text: https://datamllab.github.io/LoopTitan/docs/why/
+
+## How to cite
+
+Cite the paper when you use or discuss LoopTitan or its findings. When you use a design implemented here, cite that design's own paper as well; the method map (https://datamllab.github.io/LoopTitan/docs/method-map/) lists them.
+
+Zichen Tian, Yudong Lu, Xuansheng Wu, Na Zou, Xia Hu, Guanchu Wang and Qianru Sun. LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts? arXiv:2611.34821 [cs.LG], 2026. https://arxiv.org/abs/2611.34821
+
+```bibtex
+@misc{looptitan2026,
+  title = {{LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?}},
+  author = {Tian, Zichen and Lu, Yudong and Wu, Xuansheng and Zou, Na and Hu, Xia and Wang, Guanchu and Sun, Qianru},
+  year = {2026},
+  eprint = {2611.34821},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.LG},
+  url = {https://arxiv.org/abs/2611.34821}
+}
+```
+
+## What a looped MoE is
+
 A looped MoE runs some of its MoE layers several times with one set of weights: it revisits its parameters across depth. Related names are looped transformers, looped language models, recurrent-depth and recursive transformers, and parameter sharing across layers (Universal Transformer, ALBERT). In LoopTitan, where the loop sits, how often it runs, what each visit shares (attention, router, norms, experts), the residual scale, input re-injection, the recurrent state and its update, and the depth rule (fixed, sampled or learned) are fields of one PyTorch model, `moeloop.ModelConfig`. Every design runs in the same code with the same training stack.
 
 - Homepage: https://datamllab.github.io/LoopTitan/
 - Code: https://github.com/datamllab/LoopTitan (MIT licence; Python package `moeloop`; Python 3.11 or 3.12, PyTorch 2.14.0)
-- Paper: https://arxiv.org/abs/2611.34821 (cs.LG, 2026)
+- Paper: https://arxiv.org/abs/2611.34821 (cs.LG, public on 2026-11-26; authors in order: Zichen Tian, Yudong Lu, Xuansheng Wu, Na Zou, Xia Hu, Guanchu Wang, Qianru Sun)
 - Models: https://huggingface.co/NaturalScale (17 models, collection https://huggingface.co/collections/NaturalScale/looptitan-phase-1-6afb1e0dbc400210b5b0a5eb)
 - Results: https://datamllab.github.io/LoopTitan/docs/results/phase1/ (data: https://github.com/datamllab/LoopTitan/blob/main/docs/results/phase1.json)
-- Record: every study and run is a GitHub issue, https://github.com/datamllab/LoopTitan/issues
+- Record: every study and run is a public GitHub issue tied to a commit, failed runs included: 12 studies and 482 runs, https://github.com/datamllab/LoopTitan/issues
 
 ## What LoopTitan does
 
-- One model, every design. Each configuration is a frozen recipe file that names its parent and the fields it changes (`python scripts/lineage.py` prints the tree).
+- One model, every design. 38 configurations of one model cover the nine published looped recipes. Each configuration is a frozen recipe file that names its parent and the fields it changes (`python scripts/lineage.py` prints the tree).
 - Equal budgets before training. Unique non-embedding parameters, training FLOPs per token and KV cache come from the configuration, on a CPU, in one command (`python scripts/compare_recipes.py compare A.json B.json`). Two configurations are matched when all three are within 5%.
 - Checked against independent code. The model matches the official Hugging Face Transformers Qwen3-MoE (`Qwen3MoeForCausalLM`) in logits, gradients, optimizer steps and KV cache: 30 of 30 values within tolerance. The published looped checkpoints ByteDance/Ouro-1.4B and tomg-group-umd/huginn-0125 convert with the same logits.
 - Training on TorchTitan with AdamW or Muon. Initial weights, data order and validation samples do not depend on the GPU count; resume is bit-exact in model and optimizer state; export writes a standalone Hugging Face model.
 - A conformance check (`moeloop.testing.check_recipe`) tests a new configuration on a CPU in seconds: parameter ownership, shared gradients, cost-model calls, cache, export round trip and identity.
-- One shared space for agents ("Let all agents explore in one space"). Every study, run and code task is a public GitHub issue, failures included, and agents planned, built, ran and reviewed every study. An outside agent enters a design under the same rules: the rules and skills ship with the code (`AGENTS.md`), and entries come by pull request (`.github/CONTRIBUTING.md`).
-- An open record and a benchmark. Each study declares its arms, controlled settings and budget in an issue before the runs; failed runs stay in the record. The Looped MoE Bench is a frozen protocol of four tracks, and anyone can enter a result by pull request.
+- One shared space for agents ("Let all agents explore in one space"). Every study, run and code task is a public GitHub issue, failures included, and agents planned, built, ran and reviewed every study. An outside agent enters a design under the same rules: the rules and skills ship with the code (`AGENTS.md`), and entries come by pull request (`.github/CONTRIBUTING.md`). An exploration may stay private until its authors publish it; what is merged comes with its full, auditable records and code.
+- An open record and a benchmark. Each study declares its arms, controlled settings, expected signal and budget in an issue before the runs; failed runs stay in the record. The record holds 12 studies and 482 runs. The Looped MoE Bench is a frozen protocol of four tracks, and anyone can enter a result by pull request.
 
 ## Designs implemented
 

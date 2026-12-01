@@ -27,7 +27,7 @@ The check fails only when the record is incomplete: a `missing-evidence` reason,
 
 ## Merge rule
 
-A maintainer merges every complete record whose pull request names the person who answers for it, whatever its result. A pull request that also changes anything else, a merged entry included, needs an issue first, as [AGENTS.md](../AGENTS.md) requires.
+A maintainer merges every complete record whose pull request names the person who answers for it, whatever its result. Work may stay private while you develop it, and you may enter it after its authors publish. What is merged comes with its full, auditable record and code: the submission folder, unchanged, and the public commit its run used. A pull request that also changes anything else, a merged entry included, needs an issue first, as [AGENTS.md](../AGENTS.md) requires.
 
 ## Who is accountable
 

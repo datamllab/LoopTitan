@@ -9,6 +9,7 @@ export const GROUPS = [
 		label: 'Start',
 		pages: [
 			[null, '', 'Overview'],
+			['docs/why.md', 'why', 'Why LoopTitan'],
 			['docs/development.md', 'development', 'Development and checks'],
 		],
 	},
@@ -58,6 +59,7 @@ export const GROUPS = [
 // One sentence per page for its description (meta description, link previews, llms.txt), by slug. A page without
 // one takes the first sentence of its document.
 export const DESCRIPTIONS = {
+	why: 'Why LoopTitan keeps every study and run, failed ones included, as public GitHub issues and commits, how people and agents join, and how to cite the paper.',
 	development: 'Set up the LoopTitan development environment, run the tests and the conformance check of a looped MoE configuration, and read the per-visit diagnostics.',
 	architecture: 'How LoopTitan builds every looped MoE design from one plain PyTorch model: physical blocks separate from logical calls, TorchTitan training, exact resume and Hugging Face export.',
 	recipes: 'The published looped MoE recipes as LoopTitan configurations (SMELT, Foil, Tying, Huginn, LOOM, Ouro and others), their fields, and where to start reading the code.',

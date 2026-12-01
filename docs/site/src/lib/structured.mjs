@@ -18,3 +18,27 @@ const byType = (t) => graph['@graph'].find((n) => n['@type'] === t);
 export const paper = byType('ScholarlyArticle');
 export const software = byType('SoftwareSourceCode');
 export const models = byType('Collection');
+
+// The documentation pages that are essays, by slug, with the date each was first written. Such a page carries the
+// graph above plus one Article node by the paper's authors that cites the paper.
+const ARTICLES = { why: { datePublished: '2026-12-01' } };
+
+/** The graph of one documentation page as one line: the shared graph, plus its Article node if it is an essay. */
+export function pageJsonLd(slug, url, title, description) {
+	const a = ARTICLES[slug];
+	if (!a) return jsonLd;
+	const article = {
+		'@type': 'Article',
+		'@id': `${url}#article`,
+		headline: title,
+		description,
+		author: paper.author,
+		datePublished: a.datePublished,
+		inLanguage: 'en',
+		url,
+		mainEntityOfPage: url,
+		about: { '@id': software['@id'] },
+		citation: { '@id': paper['@id'] },
+	};
+	return JSON.stringify({ ...graph, '@graph': [...graph['@graph'], article] }).replace(/</g, '\\u003c');
+}

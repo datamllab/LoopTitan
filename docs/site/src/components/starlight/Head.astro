@@ -1,11 +1,14 @@
 ---
 // Starlight's <head>, the shared tokens (the homepage's own file), preloads for its two faces, and the homepage's
-// structured data: the software, the paper and the models.
+// structured data: the software, the paper and the models (and, on an essay, the essay as an article).
 import Default from '@astrojs/starlight/components/Head.astro';
 import { BASE } from '../../../nav.mjs';
-import { jsonLd } from '../../lib/structured.mjs';
+import { pageJsonLd } from '../../lib/structured.mjs';
 
-const notFound = Astro.locals.starlightRoute.entry.id === '404';
+const { entry } = Astro.locals.starlightRoute;
+const notFound = entry.id === '404';
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = pageJsonLd(entry.id.replace(/^docs\/?/, ''), url, entry.data.title, entry.data.description);
 ---
 
 <link rel="stylesheet" href={`${BASE}tokens.css`} />
