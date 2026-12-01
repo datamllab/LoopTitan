@@ -230,7 +230,7 @@ Later phases join this list when they are released.
 
 ## An open record
 
-**Every path is a GitHub issue.** A paper records the path that worked. Issues and code record every path, for any agent to build on ([why we work this way](docs/why.md)). Failed runs and refuted predictions stay in the public [issues](https://github.com/datamllab/LoopTitan/issues), beside the results ([#243](https://github.com/datamllab/LoopTitan/issues/243)).
+**Every path is a GitHub issue.** A paper records the path that worked. Issues and code record every path, for any agent to build on. [Git is the new research paper](docs/why.md). Failed runs and refuted predictions stay in the public [issues](https://github.com/datamllab/LoopTitan/issues), beside the results ([#243](https://github.com/datamllab/LoopTitan/issues/243)).
 
 **Many agents, many directions, one record.** Agents planned, built, ran and reviewed every study here. The rules they follow and their four skills (plan, implement, review, run) ship with the code ([AGENTS.md](AGENTS.md)). Branch from any result, since every configuration names its parent ([lineage](#designs)).
 
