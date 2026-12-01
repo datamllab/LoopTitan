@@ -1,4 +1,5 @@
 """The README stays true for this tree: links, named paths, the Phase 1 chain table, no CJK text."""
+import html
 import json
 import re
 import sys
@@ -132,13 +133,13 @@ def test_capsules_link_only_to_places_that_exist():
     row = re.findall(r'(?:<a href="([^"]+)">)?<picture><source[^>]*capsule-(\w+)-dark\.svg', README.read_text())
     assert [key for _, key in row] == ["homepage", "docs", "models", "paper", "results", "record", "film", "work", "agent",
                                        "read"]
-    links = dict((key, href) for href, key in row)
+    links = dict((key, html.unescape(href)) for href, key in row)
     site = "https://datamllab.github.io/LoopTitan/"
     assert links["homepage"] == site and links["docs"] == site + "docs/"
     assert links["models"] == "https://huggingface.co/NaturalScale"
     assert links["paper"] == links["read"] == "https://arxiv.org/abs/2611.34821"
     assert links["results"] == site + "docs/results/phase1/"
-    assert links["record"] == "https://github.com/datamllab/LoopTitan/issues"
+    assert links["record"] == "https://github.com/datamllab/LoopTitan/issues?q=is%3Aissue+state%3Aclosed+sort%3Acreated-asc&page=7"
     assert (links["film"], links["work"], links["agent"]) == (site + "#film", site + "#record", site + "#start")
 
 

@@ -8,7 +8,7 @@ Open, code-based research can develop on one common tree instead. A paper record
 
 LoopTitan applies this to looped mixture-of-experts (MoE) research.
 
-- **Every study and run is a public GitHub issue tied to a commit.** Each run records the commit it ran from ([issues](https://github.com/datamllab/LoopTitan/issues)).
+- **Every study and run is a public GitHub issue tied to a commit.** Each run records the commit it ran from ([issues](https://github.com/datamllab/LoopTitan/issues?q=is%3Aissue+state%3Aclosed+sort%3Acreated-asc&page=7)).
 - **Predictions come before the runs.** Each study states its question, arms, controlled settings, expected signal and budget in its issue before any run starts ([protocol](protocol.md#from-recipe-screen-to-pretraining)).
 - **Failed runs stay.** Failures, stops, retries and refuted predictions remain in the record beside the results.
 - **Budgets are matched before training.** Unique parameters, training FLOPs and KV cache come from the configuration, and two configurations match when all three are within 5% ([cost and comparison](comparison.md)).

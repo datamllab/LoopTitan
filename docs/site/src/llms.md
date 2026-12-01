@@ -33,7 +33,7 @@ A looped MoE runs some of its MoE layers several times with one set of weights: 
 - Paper: https://arxiv.org/abs/2611.34821 (cs.LG, 2026-11-25; authors in order: Zichen Tian, Yudong Lu, Xuansheng Wu, Na Zou, Xia Hu, Guanchu Wang, Qianru Sun)
 - Models: https://huggingface.co/NaturalScale (17 models, collection https://huggingface.co/collections/NaturalScale/looptitan-phase-1-6afb1e0dbc400210b5b0a5eb)
 - Results: https://datamllab.github.io/LoopTitan/docs/results/phase1/ (data: https://github.com/datamllab/LoopTitan/blob/main/docs/results/phase1.json)
-- Record: every study and run is a public GitHub issue tied to a commit, failed runs included: 12 studies and 482 runs, https://github.com/datamllab/LoopTitan/issues
+- Record: every study and run is a public GitHub issue tied to a commit, failed runs included: 12 studies and 482 runs, https://github.com/datamllab/LoopTitan/issues?q=is%3Aissue+state%3Aclosed+sort%3Acreated-asc&page=7
 
 ## What LoopTitan does
 
