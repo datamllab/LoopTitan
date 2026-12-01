@@ -139,7 +139,7 @@ def test_capsules_link_only_to_places_that_exist():
     assert links["models"] == "https://huggingface.co/NaturalScale"
     assert links["paper"] == links["read"] == "https://arxiv.org/abs/2611.34821"
     assert links["results"] == site + "docs/results/phase1/"
-    assert links["record"] == "https://github.com/datamllab/LoopTitan/issues?q=is%3Aissue+state%3Aclosed+sort%3Acreated-asc&page=7"
+    assert links["record"] == "https://github.com/datamllab/LoopTitan/issues?q=is%3Aissue+state%3Aclosed+label%3Arun%2Cstudy+sort%3Acreated-asc"
     assert (links["film"], links["work"], links["agent"]) == (site + "#film", site + "#record", site + "#start")
 
 
