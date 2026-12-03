@@ -36,6 +36,13 @@ OPTIMIZERS = {"adamw": "AdamW", "muon": "Muon"}
 ISSUES = "https://github.com/datamllab/LoopTitan/issues/"
 # the paper of CITATION.cff's preferred-citation (title, url); a test keeps the two equal
 PAPER = ("LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?", "https://arxiv.org/abs/2611.34821")
+# where this page sits in the paper: its tier, and the largest controlled comparison (Section 3 and Table 1)
+SCALE = [
+    "The tables on this page show the tier of 1.3B stored parameters (2.6B with twice the experts) at 5.0B tokens.",
+    "",
+    "Controlled comparisons reach 1.6×10²⁰ training FLOPs (3.0B stored parameters, 24B tokens), where the loop "
+    f"step stays within noise under both optimizers ([the paper]({PAPER[1]}), Section 3 and Table 1).",
+]
 NOTES = [
     "- Test, Validation: bits per byte (BPB) on the complete held-out test and validation splits after the last update.",
     "- Δ test: test BPB minus the standard MoE's with the same optimizer, in mBPB (0.001 BPB).",
@@ -105,6 +112,7 @@ def render(data: dict) -> str:
     lines = ["# Phase 1 results", "",
              "<!-- Written by scripts/results_table.py from phase1.json; edit the data, not this file. -->", "",
              f"Paper: [{PAPER[0]}]({PAPER[1]}) (arXiv:{PAPER[1].rsplit('/', 1)[1]})", "",
+             *SCALE, "",
              data["protocol"], "", data["not_shown"], "", *NOTES]
     for optimizer, name in OPTIMIZERS.items():
         base = next(row["runs"][optimizer]["test_bpb"] for row in rows

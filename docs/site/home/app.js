@@ -2003,7 +2003,7 @@
 	const lrS = (v) => minus(v.toExponential(1).replace(/\.0e/, 'e'));
 	function study() {
 		document.querySelector('[data-scale]').textContent = window.V.scale;
-		const protocol = `Test mBPB against the standard MoE trained with the same optimizer; lower is better. Each step adds one decision at matched parameters, FLOPs and KV cache. ${window.TYPED.data}, ${window.TYPED.tokenizer}, ${window.V.context}, seed ${TR.seed}. Learning rate: tuned once per optimizer on the standard MoE (AdamW ${lrS(TR.lr_adamw)}, Muon ${lrS(TR.lr_muon)}). The looped MoE at the end of the chain selects the same value. Every other configuration inherits it.`;
+		const protocol = `Test mBPB against the standard MoE trained with the same optimizer; lower is better. Each step adds one decision at matched parameters, FLOPs and KV cache. ${window.TYPED.data}, ${window.TYPED.tokenizer}, ${window.V.context}, seed ${TR.seed}. Learning rate: tuned once per optimizer on the standard MoE (AdamW ${lrS(TR.lr_adamw)}, Muon ${lrS(TR.lr_muon)}). The looped MoE at the end of the chain selects the same value. Every other configuration inherits it. Controlled comparisons reach 1.6×10²⁰ training FLOPs (3.0B stored parameters, 24B tokens), where the loop step stays within noise under both optimizers.`;
 		document.querySelector('[data-protocol]').textContent = protocol;
 		const box = document.querySelector('[data-fall]');
 		const CH = T.chain;

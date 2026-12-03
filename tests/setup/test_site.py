@@ -122,3 +122,15 @@ def test_the_why_page_is_reachable_and_quotable():
     assert "](../.github/CONTRIBUTING.md)" in WHY.read_text() and "](../AGENTS.md)" in WHY.read_text()
     contributing = (ROOT / ".github" / "CONTRIBUTING.md").read_text()
     assert "you may enter it after its authors publish" in contributing and "full, auditable record and code" in contributing
+
+
+LARGEST = ("Controlled comparisons reach 1.6×10²⁰ training FLOPs (3.0B stored parameters, 24B tokens), where the loop "
+           "step stays within noise under both optimizers.")
+
+
+def test_every_surface_states_the_largest_controlled_comparison_in_one_sentence():
+    """The README, the results page, llms.txt, the why page and the homepage's study caption state the paper's
+    largest controlled comparison with the same sentence."""
+    for path in ("README.md", "docs/results/phase1.md", "docs/site/src/llms.md", "docs/why.md", "docs/site/home/app.js"):
+        assert LARGEST.rstrip(".") in (ROOT / path).read_text(), path
+    assert "| 1.6×10²⁰ |" in WHY.read_text()

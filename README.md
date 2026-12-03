@@ -224,6 +224,8 @@ Test bits per byte (BPB) after 5.0B tokens of DCLM (4,769 updates of 1,048,576 t
 2. **More than half of the gain disappears under Muon.** The whole chain gains 9.0 mBPB under AdamW and 3.7 under Muon.
 3. **Beyond equal budgets, one more visit gains as much as twice the experts under Muon.** The visit costs 31% more training FLOPs and no new weights ([outside matched budgets](https://datamllab.github.io/LoopTitan/docs/results/phase1/#outside-matched-budgets)).
 
+The figure and the table show the tier of 1.3B stored parameters at 5.0B tokens. Controlled comparisons reach 1.6×10²⁰ training FLOPs (3.0B stored parameters, 24B tokens), where the loop step stays within noise under both optimizers. There the loop step moves test BPB by −1.1 mBPB under Muon and +0.8 mBPB under AdamW, one seed each, and the untied twin keeps all of the looped recipe's gain under AdamW and 80% of it under Muon. The controlled comparisons span 1.3B stored parameters at 5B to 20B tokens and 3.0B at 12B and 24B tokens ([the paper](https://arxiv.org/abs/2611.34821), Section 3 and Table 1).
+
 Every configuration, the controls and both optimizers: [Phase 1 results](https://datamllab.github.io/LoopTitan/docs/results/phase1/) ([data](docs/results/phase1.json)). The record of the study: [#177](https://github.com/datamllab/LoopTitan/issues/177), [#216](https://github.com/datamllab/LoopTitan/issues/216), [#225](https://github.com/datamllab/LoopTitan/issues/225).
 
 Later phases join this list when they are released.

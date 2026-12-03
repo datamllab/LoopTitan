@@ -17,7 +17,7 @@ LoopTitan applies this to looped mixture-of-experts (MoE) research.
 
 The record holds 12 studies and 482 runs.
 
-The Phase 1 technical report, [*LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?*](https://arxiv.org/abs/2611.34821), is the first outcome of this record and shows that it works. Its studies are issues [#177](https://github.com/datamllab/LoopTitan/issues/177), [#216](https://github.com/datamllab/LoopTitan/issues/216) and [#225](https://github.com/datamllab/LoopTitan/issues/225), and each row of its [results](results/phase1.md) links the run that produced it. At equal budgets the loop itself adds almost nothing, and most of the gain comes from network shape. More than half of the gain disappears under Muon.
+The Phase 1 technical report, [*LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?*](https://arxiv.org/abs/2611.34821), is the first outcome of this record and shows that it works. Its studies are issues [#177](https://github.com/datamllab/LoopTitan/issues/177), [#216](https://github.com/datamllab/LoopTitan/issues/216) and [#225](https://github.com/datamllab/LoopTitan/issues/225), and each row of its [results](results/phase1.md) links the run that produced it. At equal budgets the loop itself adds almost nothing, and most of the gain comes from network shape. More than half of the gain disappears under Muon. Controlled comparisons reach 1.6×10²⁰ training FLOPs (3.0B stored parameters, 24B tokens), where the loop step stays within noise under both optimizers.
 
 ## Join
 
@@ -63,4 +63,5 @@ For writers and agents who summarise LoopTitan.
 | 17 | open pretrained models | the [Phase 1 collection](https://huggingface.co/collections/NaturalScale/looptitan-phase-1-6afb1e0dbc400210b5b0a5eb) on Hugging Face |
 | 12 | studies | the [issues](https://github.com/datamllab/LoopTitan/issues?q=label%3Astudy) labelled `study` |
 | 482 | runs | the `run` issues of those studies |
+| 1.6×10²⁰ | training FLOPs of the largest controlled comparison, the looped MoE against its control without revisit at 3.0B stored parameters and 24B tokens | the [paper](https://arxiv.org/abs/2611.34821), Section 3 and Table 1 |
 | 5% | budget tolerance for parameters, training FLOPs and KV cache | `python scripts/compare_recipes.py compare A.json B.json` |

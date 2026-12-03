@@ -1,6 +1,6 @@
 # LoopTitan
 
-> LoopTitan is open-source PyTorch infrastructure for looped mixture-of-experts (MoE) language models. Nine published looped recipes are configurations of one explicit MoE model, and the unique parameters, training FLOPs and KV cache of any two configurations are compared before training. Its paper, "LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?" (arXiv:2611.34821, 2026), finds that parameter revisit itself buys almost nothing at matched budgets: the gains come from network shape, the optimizer and added compute, which a standard MoE can adopt.
+> LoopTitan is open-source PyTorch infrastructure for looped mixture-of-experts (MoE) language models. Nine published looped recipes are configurations of one explicit MoE model, and the unique parameters, training FLOPs and KV cache of any two configurations are compared before training. Its paper, "LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?" (arXiv:2611.34821, 2026), finds that parameter revisit itself buys almost nothing at matched budgets: the gains come from network shape, the optimizer and added compute, which a standard MoE can adopt. Controlled comparisons reach 1.6×10²⁰ training FLOPs (3.0B stored parameters, 24B tokens), where the loop step stays within noise under both optimizers.
 
 ## Why LoopTitan
 
@@ -62,9 +62,10 @@ Each is a configuration of the one model, with what it keeps from its source and
 
 ## Key findings of the paper (Phase 1)
 
-Setup: every configuration is trained on the same 5.0B tokens of DCLM (4,769 updates of 1,048,576 tokens, seed 42), with AdamW and with Muon; the metric is test bits per byte (BPB), lower is better; 1 mBPB is 0.001 BPB. The learning rate is tuned once per optimizer on the standard MoE.
+Setup: the main tier trains every configuration at 1.3B stored parameters on the same 5.0B tokens of DCLM (4,769 updates of 1,048,576 tokens, seed 42), with AdamW and with Muon; the metric is test bits per byte (BPB), lower is better; 1 mBPB is 0.001 BPB. The learning rate is tuned once per optimizer on the standard MoE. The controlled comparisons of the looped MoE against its untied twin span 1.3B stored parameters at 5B to 20B tokens and 3.0B at 12B and 24B tokens.
 
 - Using matched non-revisit controls, parameter revisit itself buys almost nothing. At matched budgets, a control without revisit, the untied twin whose middle layers own separate weights for each visit, retains all the gain of the state-of-the-art looped recipe. Most of the gain comes from network shape (more layers, fewer experts each), and the rest from residual scale.
+- Controlled comparisons reach 1.6×10²⁰ training FLOPs (3.0B stored parameters, 24B tokens), where the loop step stays within noise under both optimizers. There the loop step moves test BPB by −1.1 mBPB under Muon and +0.8 mBPB under AdamW, one seed each, and the untied twin keeps all of the looped recipe's gain under AdamW and 80% of it under Muon (the paper, Section 3 and Table 1: https://arxiv.org/abs/2611.34821).
 - In the one-change chain from a standard MoE to the looped MoE, the whole chain gains 9.0 mBPB under AdamW and 3.7 mBPB under Muon; the loop step itself gains 0.1 and 0.4 mBPB.
 - The residual scale of the looped recipe acts as a lower learning rate on the revisited layers (proved in the paper). It helps under AdamW's uneven layer step sizes, but disappears under Muon, which keeps them nearly equal. More than half of the looped recipe's gain disappears under Muon.
 - Beyond matched budgets, one extra visit gains more than doubling the experts. Yet without revisit, a deeper standard MoE at equal parameters and compute obtains 90.2% of that gain under Muon.
