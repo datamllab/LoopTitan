@@ -148,3 +148,12 @@ def test_sparse_regions_contribute_auxiliary_losses_when_global_default_is_dense
     assert output.aux_calls == 2
     assert output.balance_sum.requires_grad and output.z_sum.requires_grad
     assert output.router_counts.sum(-1).tolist() == [0, 12, 12, 0]
+
+
+def test_dense_prefix_allowed_with_sparse_core_router_per_visit():
+    config = tiny(num_experts=4, top_k=2, router_per_visit=True,
+                  prefix=model_module.RegionConfig(num_experts=0, top_k=1))
+    assert config.region_config("prefix").router_per_visit is False
+    assert config.region_config("core").router_per_visit is True
+    output = RecursiveLM(config)(torch.tensor([[1, 2, 3]]))
+    assert output.logits.shape == (1, 3, config.vocab_size)
