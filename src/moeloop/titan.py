@@ -362,7 +362,8 @@ def parallelize_model(model, *, parallel_dims, training, parallelism, compile_co
                     fully_shard(attention, **kwargs, reshard_after_forward=reshard)
             expert_params = set(cell.experts.parameters()) if hasattr(cell, "experts") and cell.experts is not None else set()
             shard = None
-            if expert_params and mesh.size() > cell.config.num_experts and not model.config.dist_muon:
+            fsdp_size = mesh["fsdp"].size() if parallel_dims.dp_replicate_enabled else mesh.size()
+            if expert_params and fsdp_size > cell.config.num_experts and not model.config.dist_muon:
                 shard = lambda parameter, owners=expert_params: Shard(1) if parameter in owners else None
             fully_shard(cell, **kwargs, reshard_after_forward=reshard, **({"shard_placement_fn": shard} if shard else {}))
     fully_shard(model, **kwargs)
@@ -648,7 +649,7 @@ class LoopValidator(Validator):
         self.label_bytes = torch.zeros((), dtype=torch.int64, device=device)
         with isolated_rng():
             result = super().validate(model_parts, step)
-        count = torch.tensor(self.observed_labels, dtype=torch.int64, device=next(model_parts[0].parameters()).device)
+        count = torch.tensor(self.observed_labels, dtype=torch.int64, device=device)
         if dist.is_initialized():
             for total in (count, self.label_bytes, self.ce_sum_text):
                 dist.all_reduce(total)

@@ -257,3 +257,40 @@ def test_step_records_omit_unsampled_gradient_throughput_and_memory(tmp_path, lo
             assert record["grad_norm"] > 0
         else:
             assert sampled.isdisjoint(record)
+
+
+def test_parallelize_model_uses_fsdp_shard_degree_under_hsdp(monkeypatch):
+    from types import SimpleNamespace
+    import moeloop.titan as titan_mod
+
+    config = ModelConfig(vocab_size=32, dim=16, hidden_dim=24, num_heads=2, num_kv_heads=1,
+                         num_experts=8, top_k=2, num_cells=1, num_visits=1, max_seq_len=16)
+    model = TitanModel(TitanModel.Config(core=config))
+
+    class FakeMesh:
+        def size(self):
+            return 16  # 2 replicate x 8 fsdp
+
+        def __getitem__(self, key):
+            assert key == "fsdp"
+            return SimpleNamespace(size=lambda: 8)
+
+    shard_fns = []
+
+    def fake_fully_shard(module, **kwargs):
+        shard_fns.append(kwargs.get("shard_placement_fn"))
+        return module
+
+    monkeypatch.setattr(titan_mod, "fully_shard", fake_fully_shard)
+    monkeypatch.setattr(titan_mod, "disable_fsdp_gradient_division", lambda m: None)
+    parallel_dims = SimpleNamespace(
+        tp=1, ep=1, cp=1, pp=1,
+        dp_replicate_enabled=True, get_mesh=lambda names: FakeMesh(),
+    )
+    parallelism = SimpleNamespace(spmd_backend="partial_dtensor", fsdp_reshard_after_forward="default")
+    training = SimpleNamespace(mixed_precision_param="bfloat16", mixed_precision_reduce="float32", enable_cpu_offload=False)
+    compile_cfg = SimpleNamespace(enable=False, components=())
+    titan_mod.parallelize_model(model, parallel_dims=parallel_dims, parallelism=parallelism,
+                                training=training, compile_config=compile_cfg, ac_config=None, dump_folder=None)
+    # 8 experts == fsdp_size 8 (even though total mesh is 16), so Shard(1) fallback must not trigger.
+    assert all(fn is None for fn in shard_fns)
