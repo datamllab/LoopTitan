@@ -209,6 +209,7 @@ def test_public_runner_launches_with_durable_resume_and_node_gpu_count(tmp_path,
     monkeypatch.setattr(runner, 'snapshot_source', lambda p: {'commit':'a'*40, 'dirty':False, 'files':{}})
     monkeypatch.setattr(runner, 'runtime_identity', lambda python: {'torch':'test'})
     monkeypatch.setattr(qualification, 'verify_receipt', lambda *args, **kwargs: {'ok':True})
+    monkeypatch.delenv('RUN_DIR', raising=False)
     for key, value in {'NNODES':'2', 'NPROC_PER_NODE':'8', 'NODE_RANK':str(node_rank),
                        'MASTER_ADDR':'192.0.2.1', 'MASTER_PORT':'29501'}.items():
         monkeypatch.setenv(key, value)

@@ -317,7 +317,8 @@ def test_non_byte_level_tokenizer_gives_ce_only_with_the_reason(tokenized_manife
     assert "bpb" not in result["effective_depth"][-1]
 
 
-def test_cli_on_an_hf_export_matches_the_in_memory_result(tmp_path, manifest, word_tokenizer):
+def test_cli_on_an_hf_export_matches_the_in_memory_result(tmp_path, manifest, word_tokenizer, monkeypatch):
+    monkeypatch.delenv("RUN_DIR", raising=False)
     core = model("smelt")
     torch.save(core.state_dict(), tmp_path / "weights.pt")
     exported = export_checkpoint(tmp_path / "weights.pt", tmp_path / "export", core.config, word_tokenizer)
@@ -330,6 +331,16 @@ def test_cli_on_an_hf_export_matches_the_in_memory_result(tmp_path, manifest, wo
     assert saved["routing"] == json.loads(json.dumps(expected["routing"]))
     with pytest.raises(SystemExit):
         main(["--model", str(exported), "--manifest", str(manifest.path), "--output", str(output)])
+    # Also verify non-step checkpoint names (e.g. weights.pt) do not crash when RUN_DIR is set.
+    run_dir = tmp_path / "run_dir"
+    run_dir.mkdir()
+    monkeypatch.setenv("RUN_DIR", str(run_dir))
+    output2 = tmp_path / "out" / "diagnostics_run_dir.json"
+    main(["--model", str(exported), "--manifest", str(manifest.path), "--seq-len", str(SEQ_LEN),
+          "--batch-size", str(BATCH), "--output", str(output2)])
+    recorded = json.loads((run_dir / "config.json").read_text())
+    assert recorded["analysis"]["step"] is None
+    monkeypatch.delenv("RUN_DIR", raising=False)
     tokenizer = tokenizers.Tokenizer.from_file(str(BPB_FIXTURE / "tokenizer.json"))
     other = prepare_dataset(tmp_path / "other", {"text": {"validation": BPB_TEXTS}},
                             encode=lambda text: tokenizer.encode(text, add_special_tokens=False).ids,

@@ -562,14 +562,19 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("--plot must end in .svg or .png")
     if os.environ.get("RUN_DIR"):
         provenance = json.loads((args.model / "export_provenance.json").read_text())
-        analysis = {"model": str(args.model.resolve()), "step": int(provenance["checkpoint"]["name"].removeprefix("step-")),
+        ckpt_name = provenance["checkpoint"]["name"]
+        step_str = ckpt_name.removeprefix("step-")
+        step = int(step_str) if ckpt_name.startswith("step-") and step_str.isdigit() else None
+        analysis = {"model": str(args.model.resolve()), "step": step,
                     "split": args.split, "seq_len": args.seq_len, "batch_size": args.batch_size,
                     "max_batches": args.max_batches, "num_visits": args.num_visits, "fit_readout": args.fit_readout}
         if args.fit_readout:
             analysis |= {"seed": args.seed, "fit_split": args.fit_split, "report_split": args.report_split,
                          "fit_sequences": args.fit_sequences, "readout_epochs": args.readout_epochs,
                          "readout_lr": args.readout_lr}
-        write_run_json("config.json", {**source_config(args.model.resolve().parent), "analysis": analysis})
+        parent = args.model.resolve().parent
+        source = source_config(parent) if (parent / "spec.json").is_file() else {}
+        write_run_json("config.json", {**source, "analysis": analysis})
     manifest = PreparedManifest.load(args.manifest)
     model = load_export(args.model, manifest, args.device)
     result = diagnose(model, manifest, split=args.split, seq_len=args.seq_len, batch_size=args.batch_size,
