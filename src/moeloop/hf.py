@@ -183,8 +183,15 @@ class MoeloopForCausalLM(PreTrainedModel, GenerationMixin):
             cache = MoeloopCache(depth)
         if cache is not None and cache.store.num_visits != depth:
             raise ValueError("generation depth cannot change within a cache session")
-        valid = None if attention_mask is None else attention_mask[:, -input_ids.size(1):].bool()
-        out = self.model(input_ids, positions=position_ids, attention_mask=None if attention_mask is None else attention_mask.bool(),
+        if attention_mask is not None:
+            if attention_mask.is_floating_point():
+                raise ValueError("MoeloopForCausalLM expects a boolean or 0/1 integer attention_mask, not a float additive mask")
+            mask_bool = attention_mask.bool()
+            valid = mask_bool[:, -input_ids.size(1):] if mask_bool.ndim == 2 else None
+        else:
+            mask_bool = None
+            valid = None
+        out = self.model(input_ids, positions=position_ids, attention_mask=mask_bool,
                          router_mask=valid, num_visits=depth, cache=None if cache is None else cache.store,
                          return_hidden=True, collect_readouts=False)
         hidden = out.hidden_states
