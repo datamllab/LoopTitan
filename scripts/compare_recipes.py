@@ -16,8 +16,8 @@ from moeloop.costs import estimate_cost
 from moeloop.recipe_spec import RecipeSpec
 
 
-NAMES = ("tiny", "dense", "moe", "recursive_moe", "smelt", "meta", "foil_base",
-         "foil", "expert_tying", "per_visit_router", "input_anchor",
+NAMES = ("tiny", "dense", "moe", "recursive_moe", "smelt", "latentloop_residual",
+         "meta", "foil_base", "foil", "expert_tying", "per_visit_router", "input_anchor",
          "huginn", "loom", "loom_attention", "ouro", "sandwich", "relaxed")
 
 

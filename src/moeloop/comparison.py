@@ -254,14 +254,33 @@ def _active_parameters(costs: dict[str, Any]) -> dict[str, Any]:
     active = {}
     for arm, cost in costs.items():
         parameters = cost["parameters"]
-        physical = logical = parameters["by_component"]["final_norm"]
+        physical = parameters["by_component"]["final_norm"]
+        logical: int | None = physical
         for region in parameters["by_region"].values():
-            if not region["physical_banks"]:
+            banks = region["physical_banks"]
+            if not banks:
                 continue
-            local = region["unique_total"] - region["parameters"]["routed_experts"]
-            local += region["parameters"]["routed_experts"] * region["top_k"] // region["num_experts"]
-            physical += local
-            logical += local * region["logical_calls"] // region["physical_banks"]
+            p = region["parameters"]
+            owners = region["owners"]
+            # Per-call parameters of one cell in this region (avoiding R^2 for per-visit owners).
+            per_call = (p["dense_ffn"] + p["always_on_ffn"]) // banks
+            if owners["attention"]:
+                per_call += p["attention"] // owners["attention"]
+            if owners["router"]:
+                per_call += p["router"] // owners["router"]
+            if owners["norm_pairs"]:
+                ema_norm = p["norms"] - (p["norms"] // (2 * owners["norm_pairs"] + owners.get("ffn_output_norm", 0))) * (2 * owners["norm_pairs"]) if owners.get("ffn_output_norm") else 0
+                per_call += (p["norms"] - ema_norm) // owners["norm_pairs"] + (ema_norm // banks if ema_norm else 0)
+            if p.get("lora") and owners.get("lora"):
+                per_call += p["lora"] // owners["lora"]
+            if region["num_experts"]:
+                per_call += (p["routed_experts"] * region["top_k"] // region["num_experts"]) // banks
+            physical += per_call * banks
+            calls = region["logical_calls"]
+            if calls is None or logical is None:
+                logical = None
+            else:
+                logical += per_call * calls
         active[arm] = {"physical_non_embedding": physical, "logical_visited_non_embedding": logical}
     return active
 
