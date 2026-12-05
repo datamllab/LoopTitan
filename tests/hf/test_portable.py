@@ -125,3 +125,14 @@ print("offline standalone parity and generation passed")
                             cwd=tmp_path, env=environment, text=True, capture_output=True, timeout=45)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "offline standalone parity" in result.stdout
+
+
+def test_hf_forward_rejects_float_additive_mask_and_accepts_4d_bool_mask(model):
+    tokens = torch.tensor([[1, 2, 3, 4]])
+    with torch.no_grad():
+        baseline = model(tokens, use_cache=False).logits
+        with pytest.raises(ValueError, match="float additive mask"):
+            model(tokens, attention_mask=torch.zeros(1, 4, dtype=torch.float32), use_cache=False)
+        mask_4d = torch.ones(1, 1, 4, 4, dtype=torch.bool).tril()
+        out_4d = model(tokens, attention_mask=mask_4d, use_cache=False).logits
+    torch.testing.assert_close(out_4d, baseline, atol=1e-6, rtol=1e-6)
