@@ -302,3 +302,14 @@ def test_relaxed_records_its_source():
     assert (spec.training.balance_coeff, dense.training.balance_coeff) == (0.01, 0.0)
     with pytest.raises(ValueError, match="sparse cells"):
         recipes.relaxed_spec(num_experts=0)
+
+
+def test_lora_svd_init_handles_rank_exceeding_min_matrix_dim():
+    # GQA k_proj/v_proj can have kv_width < lora_attention_rank (e.g., 128 < 160).
+    config = ModelConfig(vocab_size=32, dim=32, hidden_dim=48, num_heads=4, num_kv_heads=1,
+                         num_experts=4, top_k=2, num_cells=2, num_visits=2, lora_attention_rank=12, max_seq_len=16)
+    lora = RecursiveLM(config).core[0].attention_loras[0].k_proj
+    residual = torch.randn(8, 32)
+    lora.svd_init(residual)
+    torch.testing.assert_close(lora.B @ lora.A, residual, atol=1e-5, rtol=1e-5)
+    assert (lora.B[:, 8:] == 0).all() and (lora.A[8:] == 0).all()

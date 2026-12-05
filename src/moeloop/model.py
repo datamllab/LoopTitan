@@ -124,8 +124,11 @@ class LoRA(nn.Module):
         """
         u, s, vh = torch.linalg.svd(residual.double(), full_matrices=False)
         rank = self.A.size(0)
-        self.B.copy_(u[:, :rank] * s[:rank])
-        self.A.copy_(vh[:rank])
+        k = min(rank, s.size(0))
+        self.B.zero_()
+        self.A.zero_()
+        self.B[:, :k].copy_(u[:, :k] * s[:k])
+        self.A[:k].copy_(vh[:k])
 
 
 class Attention(nn.Module):

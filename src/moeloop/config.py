@@ -233,9 +233,11 @@ class ModelConfig:
         if self.state_update == "ema" and region != "core":
             values["state_update"] = "residual"
         if region != "core":
-            values.update(lora_attention_rank=0, lora_ffn_rank=0, visit_residual_scales=())
-            if not (self.attention_per_visit or self.router_per_visit or self.norm_per_visit):
-                values["visit_capacity"] = None  # LoRA was the only per-visit owner.
+            values.update(
+                lora_attention_rank=0, lora_ffn_rank=0, visit_residual_scales=(),
+                attention_per_visit=False, router_per_visit=False, norm_per_visit=False,
+                visit_capacity=None,
+            )
         return replace(self, **values, prefix=None, core=None, suffix=None)
 
     def to_dict(self) -> dict[str, Any]:
