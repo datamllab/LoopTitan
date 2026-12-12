@@ -31,7 +31,7 @@ Visits are 0-based, as in ``ModelOutput.router_call_slots``. The quantities are:
 Losses use prepared-data labels (``-100`` ignored) and document-local attention,
 as :func:`moeloop.evaluate.evaluate_heldout` does, over the same batches
 (:func:`moeloop.evaluate.heldout_batches`). BPB uses the same terms
-(:func:`moeloop.evaluate.bpb_terms`): labels with a zero-byte table entry
+(:func:`moeloop.evaluate.bpb_terms``): labels with a zero-byte table entry
 (special tokens) leave both the numerator and the denominator. The byte table
 comes from the manifest's tokenizer assets (``moeloop.tokens``); without assets,
 or for a tokenizer that is not byte-level BPE, only CE is reported and
@@ -449,13 +449,28 @@ def write_run_json(name: str, value: dict[str, Any]) -> None:
 
 
 def flat_metrics(result: dict[str, Any]) -> dict[str, float]:
-    """The headline numbers of a diagnostics result as ``{name: number}``, without None values."""
+    """The headline numbers of a diagnostics result as ``{name: number}``, without None values.
+
+    Besides the logit lens, the residual update norms and the optional readout
+    block, the flat record carries the per-bank normalized expert-load entropy
+    of every visit (``load_entropy_{region}_{index}_v{visit}``, 0-based as the
+    routing rows report it), the truncated-forward loss curve
+    (``depth_ce_{r}``/``depth_bpb_{r}`` for r visits) and the cosine of
+    consecutive core updates (``cosine_previous_{visit}``, 1-based as the
+    residual rows). The Jaccard matrices stay in the full JSON only.
+    """
     metrics = {}
     for row in result["logit_lens"] or ():
         metrics |= {f"lens_ce_{row['visit'] + 1}": row["ce"], f"lens_bpb_{row['visit'] + 1}": row.get("bpb")}
     for row in result["residual"] or ():
         metrics |= {f"update_norm_{row['visit'] + 1}": row["update_norm"],
-                    f"relative_update_{row['visit'] + 1}": row["relative_update"]}
+                    f"relative_update_{row['visit'] + 1}": row["relative_update"],
+                    f"cosine_previous_{row['visit'] + 1}": row.get("cosine_previous")}
+    for row in result["effective_depth"]:
+        metrics |= {f"depth_ce_{row['num_visits']}": row["ce"], f"depth_bpb_{row['num_visits']}": row.get("bpb")}
+    for bank in result["routing"]:
+        metrics |= {f"load_entropy_{bank['region']}_{bank['index']}_v{visit}": value
+                    for visit, value in zip(bank["visits"], bank["normalized_load_entropy"])}
     readout = result.get("readout")
     if readout is not None:
         for name in ("native", "first_visit", "terminal_only_mixture", "mixture", "control"):
