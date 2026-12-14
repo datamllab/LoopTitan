@@ -18,10 +18,11 @@ Visits are 0-based, as in ``ModelOutput.router_call_slots``. The quantities are:
   of ``|u_v|``, ``|x_v|``, ``|u_v|/|x_v|`` (tokens with ``|x_v|>0``) and
   ``cos(u_{v-1}, u_v)``.
 * ``routing``: per sparse bank (one physical cell) and visit, the entropy in
-  nats of its expert load (the returned per-call router counts); the multiset
-  Jaccard ``sum min/sum max`` of two visits' loads; and the token-mean Jaccard
-  of the selected top-k sets, read with a forward hook on the routers. Load
-  entropy is not the mean per-token router entropy.
+  nats of its expert load (the returned per-call router counts); each expert's
+  share of that load (``utilization``) and its maximum (``max_utilization``);
+  the multiset Jaccard ``sum min/sum max`` of two visits' loads; and the
+  token-mean Jaccard of the selected top-k sets, read with a forward hook on
+  the routers. Load entropy is not the mean per-token router entropy.
 * ``effective_depth``: the loss of the forward truncated to ``num_visits=r``
   for r in 1..K. For whole-visit models without EMA state this is exactly the
   logit lens at visit r-1, which is reused (``effective_depth_from``). EMA gains
@@ -40,7 +41,8 @@ or for a tokenizer that is not byte-level BPE, only CE is reported and
 ``--fit-readout`` adds ``readout`` (:func:`fit_readout`): a mixed readout over the
 whole-visit states, fitted on the frozen model. Under ``scripts/run.py`` (``RUN_DIR``
 set) the command writes ``$RUN_DIR/config.json``, the source run's config with an
-``analysis`` block (:func:`source_config`), and a flat ``$RUN_DIR/metrics.json``.
+``analysis`` block (:func:`source_config``), and a flat ``$RUN_DIR/metrics.json``
+of the headline numbers (:func:`flat_metrics`).
 """
 
 from __future__ import annotations
@@ -67,6 +69,12 @@ def load_entropy(counts: Tensor) -> float:
     """Entropy in nats of a nonnegative count vector, with 0 log 0 = 0."""
     p = counts.double() / counts.sum()
     return float(-(p[p > 0] * p[p > 0].log()).sum())
+
+
+def expert_utilization(counts: Tensor) -> list[float]:
+    """Each expert's share of the assignments in a nonnegative count vector."""
+    total = float(counts.double().sum())
+    return [0.0] * counts.numel() if total <= 0 else (counts.double() / total).tolist()
 
 
 def multiset_jaccard(left: Tensor, right: Tensor) -> float:
@@ -220,10 +228,12 @@ def diagnose(
     for bank in sorted(widths):
         visits = sorted(visit for (*key, visit) in loads if tuple(key) == bank)
         entropies = [load_entropy(loads[bank + (visit,)]) for visit in visits]
+        utilization = [expert_utilization(loads[bank + (visit,)]) for visit in visits]
         routing.append({
             "region": bank[0], "index": bank[1], "num_experts": widths[bank], "visits": visits,
             "load_entropy": entropies,
             "normalized_load_entropy": [value / math.log(widths[bank]) if widths[bank] > 1 else None for value in entropies],
+            "utilization": utilization, "max_utilization": [max(shares) for shares in utilization],
             "load_jaccard": [[multiset_jaccard(loads[bank + (i,)], loads[bank + (j,)]) for j in visits] for i in visits],
             "token_jaccard": [[1.0 if i == j else mean(*overlaps[bank + (min(i, j), max(i, j))]) for j in visits] for i in visits],
         })
@@ -456,6 +466,14 @@ def flat_metrics(result: dict[str, Any]) -> dict[str, float]:
     for row in result["residual"] or ():
         metrics |= {f"update_norm_{row['visit'] + 1}": row["update_norm"],
                     f"relative_update_{row['visit'] + 1}": row["relative_update"]}
+    for bank in result.get("routing") or ():
+        name = f"routing_{bank['region']}_{bank['index']}"
+        metrics |= {f"{name}_normalized_load_entropy_{visit + 1}": entropy
+                    for visit, entropy in zip(bank["visits"], bank["normalized_load_entropy"])}
+        metrics |= {f"{name}_max_utilization_{visit + 1}": maximum
+                    for visit, maximum in zip(bank["visits"], bank["max_utilization"])}
+        metrics |= {f"{name}_token_jaccard_{bank['visits'][k - 1] + 1}_{bank['visits'][k] + 1}":
+                    bank["token_jaccard"][k - 1][k] for k in range(1, len(bank["visits"]))}
     readout = result.get("readout")
     if readout is not None:
         for name in ("native", "first_visit", "terminal_only_mixture", "mixture", "control"):
